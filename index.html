@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LISTO - Soluciones Integrales</title>
+
+<!--
+  Versión completa solicitada.
+  Cambios: Misión y Visión unidas en una sola sección verticalmente dividida.
+  Portada: 50 imágenes en RECURSOS/img1.jpg ... RECURSOS/img50.jpg
+  No se cambió nada más que lo solicitado.
+-->
+
+<style>
+/* ====================== VARIABLES Y GLOBAL ====================== */
+:root{
+  --accent:#ffcc00;
+  --black:#000;
+  --white:#fff;
+  --bg-dark:#111;
+  --muted:#bdbdbd;
+  --glass: rgba(255,255,255,0.04);
+  --panel: rgba(0,0,0,0.36);
+  --ease: cubic-bezier(.2,.9,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:Arial, Helvetica, sans-serif;color:var(--white);background:var(--black);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit;border:0;background:transparent;color:inherit}
+img{max-width:100%;display:block}
+
+/* ====================== HEADER ====================== */
+header{
+  position:fixed; top:0; left:0; right:0; height:72px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 26px; background:rgba(0,0,0,0.88); backdrop-filter: blur(6px);
+  z-index:3000; border-bottom:1px solid rgba(255,255,255,0.04)
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px;border-radius:8px;background:#fff;padding:4px;object-fit:contain}
+.brand .title{font-size:18px;font-weight:800;color:var(--white);letter-spacing:0.6px}
+nav{display:flex;align-items:center;gap:18px}
+nav a, nav button{color:var(--white);font-weight:600;padding:8px 12px;border-radius:8px;font-size:15px;transition:all .18s var(--ease)}
+nav a:hover, nav button:hover{color:var(--accent);background:rgba(255,255,255,0.03)}
+@media(max-width:900px){
+  .brand .title{font-size:15px}
+  nav a, nav button{font-size:14px;padding:6px 10px}
+}
+
+/* ====================== DROPDOWN ====================== */
+.dropdown{position:relative}
+.dropdown-content{
+  position:absolute; top:calc(100% + 8px); left:0;
+  background:rgba(14,14,14,0.98); border-radius:12px; overflow:hidden;
+  min-width:260px; box-shadow:0 12px 40px rgba(0,0,0,0.6);
+  transform-origin:top left; transform: translateY(-6px) scale(.98); opacity:0;
+  transition: transform .28s var(--ease), opacity .22s var(--ease), box-shadow .22s;
+  pointer-events:none; z-index:5500;
+}
+.dropdown.show .dropdown-content{transform:translateY(0) scale(1); opacity:1; pointer-events:auto}
+.dropdown-content a{display:block;padding:12px 16px;color:var(--white); font-size:15px; border-bottom:1px solid rgba(255,255,255,0.03)}
+.dropdown-content a:last-child{border-bottom:0}
+.dropdown-content a:hover{background:var(--accent); color:var(--black)}
+
+/* ====================== MAIN / SCROLL ====================== */
+.container{scroll-snap-type:y mandatory; overflow-y:auto; height:100vh; scroll-behavior:smooth}
+section{scroll-snap-align:start; min-height:100vh; width:100%; position:relative; display:flex; align-items:center; justify-content:center; padding:28px; background-size:cover; background-position:center}
+.overlay{position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.72)); z-index:2}
+.card{position:relative; z-index:6; max-width:980px; width:100%; padding:36px 48px; border-radius:14px; background:var(--panel); backdrop-filter: blur(6px); border:1px solid var(--glass); text-align:center}
+.kicker{color:var(--accent);font-weight:700;font-size:13px; letter-spacing:0.6px; margin-bottom:8px}
+.hero-title{font-size:42px; font-weight:800; margin-bottom:10px; text-transform:uppercase}
+.hero-sub{font-size:18px; line-height:1.55; color:rgba(255,255,255,0.94)}
+.small-note{font-size:13px;color:rgba(255,255,255,0.72); margin-top:12px}
+
+/* ====================== COLLAGE / PORTADA (FONDO) ====================== */
+.portada-fondo{
+  position:absolute; inset:0; padding:18px; z-index:1; display:grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-auto-rows: calc( (100vh - 36px) / 5 );
+  gap:8px;
+  align-content:start;
+  overflow:hidden;
+}
+.portada-fondo img{
+  width:100%; height:100%; object-fit:cover; border-radius:8px;
+  transform-origin:center center;
+  transition: transform 14s ease-in-out, opacity 1.6s ease;
+  will-change: transform, opacity;
+  filter: saturate(0.95) contrast(0.95) brightness(0.85);
+  opacity:0;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.portada-fondo img.active{
+  opacity:1; transform: scale(1.06);
+}
+@media(max-width:900px){
+  .portada-fondo{ grid-template-columns: repeat(6,1fr); grid-auto-rows: calc((100vh - 36px) / 6); padding:12px; gap:6px }
+}
+
+/* ====================== INDICADORES (right dots) ====================== */
+.indicators{ position:fixed; right:18px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:12px; z-index:4000}
+.dot{ width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,0.18); border:2px solid rgba(0,0,0,0.18); cursor:pointer; transition: all .22s var(--ease); }
+.dot.active{ background:var(--accent); transform:scale(1.35); box-shadow:0 8px 22px rgba(255,204,0,0.18) }
+
+/* ====================== WHATSAPP ====================== */
+.whatsapp{ position:fixed; bottom:20px; right:20px; display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:999px; background:linear-gradient(90deg,#25D366,#1EBEA5); z-index:5000; box-shadow:0 10px 30px rgba(0,0,0,0.5); font-weight:700; color:#fff; text-decoration:none}
+.whatsapp img{width:26px;height:26px;}
+
+/* ====================== FOOTER ====================== */
+footer{ height:86px; display:flex; align-items:center; justify-content:center; font-size:14px; color:rgba(255,255,255,0.9); background:var(--black); z-index:100 }
+
+/* ====================== MISION+VISION (DIVIDED) ====================== */
+.mision-vision {
+  display:flex;
+  gap:18px;
+  align-items:stretch;
+  width:100%;
+  max-width:1200px;
+}
+.mv-panel{
+  flex:1;
+  padding:26px;
+  border-radius:12px;
+  background:rgba(0,0,0,0.28);
+  backdrop-filter: blur(4px);
+  border:1px solid rgba(255,255,255,0.04);
+  text-align:left;
+}
+.mv-divider{
+  width:4px;
+  background:#fff;
+  opacity:0.12;
+  border-radius:2px;
+  margin:0 8px;
+}
+.mv-panel h3{color:var(--accent);font-size:14px;margin-bottom:8px;font-weight:700}
+.mv-panel p{color:rgba(255,255,255,0.92);line-height:1.5;font-size:15px}
+
+/* ====================== UTIL / ACCESS ====================== */
+.visually-hidden{ position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; border:0; padding:0; margin:-1px; }
+@media(max-width:900px){
+  .mision-vision{flex-direction:column}
+  .mv-divider{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand" aria-hidden="false">
+    <img src="RECURSOS/logo-listo.png.png" alt="Logo LISTO">
+    <div class="title">LISTO — Soluciones Integrales SAC</div>
+  </div>
+
+  <nav role="navigation" aria-label="Enlaces principales">
+    <a href="#p1">Inicio</a>
+    <a href="#p2">Misión y Visión</a>
+
+    <div class="dropdown" id="dropdown">
+      <button id="dropdownBtn" aria-haspopup="true" aria-expanded="false">Servicios ▾</button>
+      <div class="dropdown-content" role="menu" aria-label="Lista de servicios">
+        <a href="#p4" role="menuitem">Muebles a medida</a>
+        <a href="#p5" role="menuitem">Puertas y melamina</a>
+        <a href="#p6" role="menuitem">Pintado general</a>
+        <a href="#p7" role="menuitem">Instalaciones eléctricas</a>
+        <a href="#p8" role="menuitem">Gasfitería especializada</a>
+        <a href="#p9" role="menuitem">Drywall y tabiquería</a>
+        <a href="#p10" role="menuitem">Techo de policarbonato</a>
+        <a href="#p11" role="menuitem">Pisos laminados</a>
+        <a href="#p12" role="menuitem">Albañilería</a>
+        <a href="#p13" role="menuitem">Soldadura</a>
+        <a href="#p14" role="menuitem">Remodelación integral</a>
+      </div>
+    </div>
+
+    <a href="#p15">Contacto</a>
+  </nav>
+</header>
+
+<!-- INDICADORES (dots) -->
+<div class="indicators" id="indicators" aria-hidden="false">
+  <button class="dot" data-target="p1" aria-label="Ir a portada"></button>
+  <button class="dot" data-target="p2" aria-label="Ir a misión y visión"></button>
+  <button class="dot" data-target="p4" aria-label="Ir a muebles"></button>
+  <button class="dot" data-target="p5" aria-label="Ir a puertas"></button>
+  <button class="dot" data-target="p6" aria-label="Ir a pintado"></button>
+  <button class="dot" data-target="p7" aria-label="Ir a eléctricas"></button>
+  <button class="dot" data-target="p8" aria-label="Ir a gasfitería"></button>
+  <button class="dot" data-target="p9" aria-label="Ir a drywall"></button>
+  <button class="dot" data-target="p10" aria-label="Ir a policarbonato"></button>
+  <button class="dot" data-target="p11" aria-label="Ir a pisos laminados"></button>
+  <button class="dot" data-target="p12" aria-label="Ir a albañilería"></button>
+  <button class="dot" data-target="p13" aria-label="Ir a soldadura"></button>
+  <button class="dot" data-target="p14" aria-label="Ir a remodelación"></button>
+  <button class="dot" data-target="p15" aria-label="Ir a contacto"></button>
+</div>
+
+<!-- WHATSAPP -->
+<a class="whatsapp" href="https://wa.me/51974067693" target="_blank" aria-label="Contactar por WhatsApp">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="">
+  <span>974 067 693</span>
+</a>
+
+<!-- MAIN / CONTENIDO -->
+<main class="container" id="container" role="main" aria-label="Contenido principal - 15 pantallas">
+
+  <!-- P1 - PORTADA (50 imágenes en fondo) -->
+  <section id="p1" aria-label="Portada — LISTO">
+    <div class="portada-fondo" id="portadaFondo" aria-hidden="true" role="img" aria-label="Collage de servicios">
+      <!-- 50 imágenes: RECURSOS/img1.jpg ... RECURSOS/img50.jpg -->
+      <img src="RECURSOS/img1.jpg" alt="">
+      <img src="RECURSOS/img2.jpg" alt="">
+      <img src="RECURSOS/img3.jpg" alt="">
+      <img src="RECURSOS/img4.jpg" alt="">
+      <img src="RECURSOS/img5.jpg" alt="">
+      <img src="RECURSOS/img6.jpg" alt="">
+      <img src="RECURSOS/img7.jpg" alt="">
+      <img src="RECURSOS/img8.jpg" alt="">
+      <img src="RECURSOS/img9.jpg" alt="">
+      <img src="RECURSOS/img10.jpg" alt="">
+      <img src="RECURSOS/img11.jpg" alt="">
+      <img src="RECURSOS/img12.jpg" alt="">
+      <img src="RECURSOS/img13.jpg" alt="">
+      <img src="RECURSOS/img14.jpg" alt="">
+      <img src="RECURSOS/img15.jpg" alt="">
+      <img src="RECURSOS/img16.jpg" alt="">
+      <img src="RECURSOS/img17.jpg" alt="">
+      <img src="RECURSOS/img18.jpg" alt="">
+      <img src="RECURSOS/img19.jpg" alt="">
+      <img src="RECURSOS/img20.jpg" alt="">
+      <img src="RECURSOS/img21.jpg" alt="">
+      <img src="RECURSOS/img22.jpg" alt="">
+      <img src="RECURSOS/img23.jpg" alt="">
+      <img src="RECURSOS/img24.jpg" alt="">
+      <img src="RECURSOS/img25.jpg" alt="">
+      <img src="RECURSOS/img26.jpg" alt="">
+      <img src="RECURSOS/img27.jpg" alt="">
+      <img src="RECURSOS/img28.jpg" alt="">
+      <img src="RECURSOS/img29.jpg" alt="">
+      <img src="RECURSOS/img30.jpg" alt="">
+      <img src="RECURSOS/img31.jpg" alt="">
+      <img src="RECURSOS/img32.jpg" alt="">
+      <img src="RECURSOS/img33.jpg" alt="">
+      <img src="RECURSOS/img34.jpg" alt="">
+      <img src="RECURSOS/img35.jpg" alt="">
+      <img src="RECURSOS/img36.jpg" alt="">
+      <img src="RECURSOS/img37.jpg" alt="">
+      <img src="RECURSOS/img38.jpg" alt="">
+      <img src="RECURSOS/img39.jpg" alt="">
+      <img src="RECURSOS/img40.jpg" alt="">
+      <img src="RECURSOS/img41.jpg" alt="">
+      <img src="RECURSOS/img42.jpg" alt="">
+      <img src="RECURSOS/img43.jpg" alt="">
+      <img src="RECURSOS/img44.jpg" alt="">
+      <img src="RECURSOS/img45.jpg" alt="">
+      <img src="RECURSOS/img46.jpg" alt="">
+      <img src="RECURSOS/img47.jpg" alt="">
+      <img src="RECURSOS/img48.jpg" alt="">
+      <img src="RECURSOS/img49.jpg" alt="">
+      <img src="RECURSOS/img50.jpg" alt="">
+    </div>
+
+    <div class="overlay" aria-hidden="true"></div>
+
+    <article class="card" role="article" aria-labelledby="title-listo">
+      <div class="kicker">Soluciones Integrales</div>
+      <h1 id="title-listo" class="hero-title">LISTO</h1>
+      <p class="hero-sub">
+  Somos expertos en remodelación de casas, departamentos y oficinas.
+Contamos con arquitectos e ingenieros que garantizan acabados de calidad en electricidad, sanitarios, carpintería, madera, metal, pintura y cristalería.
+Nuestra experiencia nos posiciona como una empresa moderna y confiable.
+      </p>
+      <p class="small-note">Pasa el cursor por la portada para pausar la animación. Usa el menú para saltar a cualquier servicio.</p>
+    </article>
+  </section>
+
+  <!-- P2 - MISIÓN Y VISIÓN (UNIDAS, DIVIDIDAS VERTICALMENTE) -->
+  <section id="p2" style="background-image:url('RECURSOS/p2.jpg')" aria-label="Misión y Visión">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card" role="article" aria-labelledby="mv-title">
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:center;">
+        <div class="kicker">Qué hacemos / Hacia dónde vamos</div>
+        <h2 id="mv-title" class="hero-title" style="margin-bottom:6px;">Misión &amp; Visión</h2>
+      </div>
+
+      <div class="mision-vision" aria-hidden="false" style="margin-top:18px;">
+        <div class="mv-panel" aria-label="Misión">
+          <h3>Misión</h3>
+          <p>Brindar soluciones confiables y eficientes en obra, instalaciones y mantenimiento, garantizando satisfacción con trabajos bien ejecutados.
+          En cada proyecto priorizamos la seguridad, la comunicación con el cliente y la entrega en tiempo acordado.</p>
+          <p style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.78)">Nos enfocamos en calidad, innovación y atención personalizada para obras residenciales y comerciales.</p>
+        </div>
+
+        <div class="mv-divider" aria-hidden="true"></div>
+
+        <div class="mv-panel" aria-label="Visión">
+          <h3>Visión</h3>
+          <p>Ser la primera opción nacional en soluciones integrales, destacando por innovación, puntualidad y excelencia técnica.
+          Aspiramos a expandir servicios con equipos certificados y procesos sostenibles que reduzcan desperdicio y costos.</p>
+          <p style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.78)">Compromiso con la mejora continua y la formación técnica del equipo.</p>
+        </div>
+      </div>
+
+         </article>
+  </section>
+
+  <!-- P4..P14 - SERVICIOS (cada uno con 2 líneas + detalle breve) -->
+  <section id="p4" style="background-image:url('RECURSOS/p4.jpg.jfif')" aria-label="Muebles a medida">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Muebles a medida</h2>
+      <p class="hero-sub">Diseñamos y fabricamos muebles personalizados combinando estética y funcionalidad.<br>
+      Utilizamos melaminas y maderas seleccionadas, con acabados resistentes y montaje profesional.</p>
+      <p class="small-note">Detalle técnico: medición previa en obra + garantía de ajuste y post-instalación.</p>
+    </article>
+  </section>
+
+  <section id="p5" style="background-image:url('RECURSOS/p5.jpg.jfif')" aria-label="Puertas y melamina">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Puertas y melamina</h2>
+      <p class="hero-sub">Instalamos puertas y revestimientos en melamina con acabados modernos y precisos.<br>
+      Trabajamos con herrajes certificados y ajustes para un cierre perfecto y duradero.</p>
+      <p class="small-note">Opciones: texturas, colores y perfiles personalizados según el proyecto.</p>
+    </article>
+  </section>
+
+  <section id="p6" style="background-image:url('RECURSOS/p6.jpg.jfif')" aria-label="Pintado general">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Pintado general</h2>
+      <p class="hero-sub">Pintura profesional para interiores y exteriores con preparación de superficie completa.<br>
+      Usamos imprimantes, selladores y pinturas de alta durabilidad para acabados uniformes.</p>
+      <p class="small-note">Asesoría de color y prueba de muestra incluida.</p>
+    </article>
+  </section>
+
+  <section id="p7" style="background-image:url('RECURSOS/p7.jpg.jfif')" aria-label="Instalaciones eléctricas">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Instalaciones eléctricas</h2>
+      <p class="hero-sub">Cableado y montaje de tableros respetando normativas de seguridad eléctrica.<br>
+      Instalación de circuitos, protección diferencial y luminarias LED con enfoque en eficiencia.</p>
+      <p class="small-note">Documentación técnica y pruebas de carga al finalizar.</p>
+    </article>
+  </section>
+
+  <section id="p8" style="background-image:url('RECURSOS/p8.jpg.jfif')" aria-label="Gasfitería especializada">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Gasfitería especializada</h2>
+      <p class="hero-sub">Instalaciones sanitarias, detección y reparación de fugas, y reemplazo de accesorios.<br>
+      Trabajos garantizados con pruebas de presión y certificación en zonas críticas.</p>
+      <p class="small-note">Atención rápida para emergencias y mantenimientos programados.</p>
+    </article>
+  </section>
+
+  <section id="p9" style="background-image:url('RECURSOS/p9.jpg.jfif')" aria-label="Drywall y tabiquería">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Drywall y tabiquería</h2>
+      <p class="hero-sub">Estructuras y acabados en placa de yeso para divisiones y cielorrasos modernos.<br>
+      Remates finos, aislamiento acústico y preparación lista para pintura o revestimiento.</p>
+      <p class="small-note">Ideal para oficinas, locales comerciales y remodelaciones residenciales.</p>
+    </article>
+  </section>
+
+  <section id="p10" style="background-image:url('RECURSOS/p10.jpg.jpg')" aria-label="Techo de policarbonato">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Techo de policarbonato</h2>
+      <p class="hero-sub">Instalación de techos de policarbonato con protección UV y estructura metálica adecuada.<br>
+      Soluciones para terrazas, cocheras y pasadizos con alta resistencia a la intemperie.</p>
+      <p class="small-note">Sellado profesional y fijaciones anti-corrosión para larga vida útil.</p>
+    </article>
+  </section>
+
+  <section id="p11" style="background-image:url('RECURSOS/p11.jpg.jpg')" aria-label="Pisos laminados">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Pisos laminados</h2>
+      <p class="hero-sub">Colocación de pisos laminados con nivelación, juntas y zócalos profesionales.<br>
+      Variedad de texturas y tonalidades; instalación rápida y limpieza final incluida.</p>
+      <p class="small-note">Aconsejamos productos según tráfico y condiciones de humedad del ambiente.</p>
+    </article>
+  </section>
+
+  <section id="p12" style="background-image:url('RECURSOS/p12.jpg.jpg')" aria-label="Albañilería">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Albañilería</h2>
+      <p class="hero-sub">Obra civil, muros, revoques y acabados con control de calidad en cada etapa.<br>
+      Ejecutamos tanto reparaciones pequeñas como obras nuevas con supervisión técnica.</p>
+      <p class="small-note">Incluye replanteo, medición y limpieza final del área de trabajo.</p>
+    </article>
+  </section>
+
+  <section id="p13" style="background-image:url('RECURSOS/p13.jpg.jpg')" aria-label="Soldadura">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Servicio</div>
+      <h2 class="hero-title">Soldadura</h2>
+      <p class="hero-sub">Uniones y refuerzos metálicos con soldadura de MIG/TIG/ARC según demanda.<br>
+      Estructuras, barandas y reparaciones con acabado y sellado anticorrosión.</p>
+      <p class="small-note">Pruebas de resistencia y garantía sobre los trabajos efectuados.</p>
+    </article>
+  </section>
+
+  <section id="p14" style="background-image:url('RECURSOS/p14.jpg.jfif')" aria-label="Remodelación integral">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card">
+      <div class="kicker">Proyecto</div>
+      <h2 class="hero-title">Remodelación integral</h2>
+      <p class="hero-sub">Coordinamos obra civil, instalaciones y acabados para transformar espacios completos.<br>
+      Gestión de proveedores, cronograma y control de calidad para entrega llave en mano.</p>
+      <p class="small-note">Proyecto + ejecución + supervisión técnica para resultados medibles.</p>
+    </article>
+  </section>
+
+  <!-- P15 - CONTACTO -->
+  <section id="p15" style="background-image:url('RECURSOS/p15.jpg')" aria-label="Contacto">
+    <div class="overlay" aria-hidden="true"></div>
+    <article class="card" role="article">
+      <div class="kicker">Hablemos</div>
+      <h2 class="hero-title">Contacto</h2>
+      <p class="hero-sub">
+        Correo: ventaslistoperu@outlook.es<br>
+        WhatsApp: <strong>974 067 693</strong><br>
+        Dirección: <strong>Jr Camino Real 557 – Surco</strong>
+      </p>
+      <p class="small-note">Horario de atención: Lun–Vie 08:30–18:00. Respuesta usual en menos de 24 horas hábiles.</p>
+    </article>
+  </section>
+
+</main>
+
+<footer>© 2025 LISTO — Todos los derechos reservados</footer>
+
+<!-- ====================== SCRIPTS ====================== -->
+<script>
+/*  --------------------------
+    Dropdown funcional (accesible)
+    -------------------------- */
+const dropdownBtn = document.getElementById('dropdownBtn');
+const dropdownRoot = document.getElementById('dropdown');
+const dropdownContent = dropdownRoot.querySelector('.dropdown-content');
+
+dropdownBtn.addEventListener('click', (e) => {
+  const open = dropdownRoot.classList.toggle('show');
+  dropdownBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+window.addEventListener('click', (e) => {
+  if (!dropdownRoot.contains(e.target)) {
+    dropdownRoot.classList.remove('show');
+    dropdownBtn.setAttribute('aria-expanded','false');
+  }
+});
+
+/*  --------------------------
+    Indicadores (dots) + navegación
+    -------------------------- */
+const container = document.getElementById('container');
+const sections = Array.from(document.querySelectorAll('main section'));
+const dots = Array.from(document.querySelectorAll('.dot'));
+
+function scrollToSection(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    const target = dot.getAttribute('data-target');
+    scrollToSection(target);
+  });
+});
+
+/* IntersectionObserver para actualizar los dots activos */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      dots.forEach(d => d.classList.toggle('active', d.getAttribute('data-target') === id));
+    }
+  });
+}, { root: container, threshold: 0.56 });
+
+sections.forEach(s => io.observe(s));
+
+/*  --------------------------
+    Portada: slideshow automático con 50 imágenes
+    -------------------------- */
+const portadaFondo = document.getElementById('portadaFondo');
+const portadaImgs = Array.from(portadaFondo.querySelectorAll('img'));
+let currentIndex = 0;
+const intervalMs = 3000; // tiempo entre cambios
+let slideshowTimer = null;
+let isPaused = false;
+
+/* Inicial — asignar transiciones */
+portadaImgs.forEach((img, i) => {
+  img.style.transition = 'transform 12s ease-in-out, opacity 1.2s ease';
+  img.dataset.index = i;
+});
+
+/* Function: show image at index */
+function showPortadaIndex(idx) {
+  portadaImgs.forEach((img, i) => {
+    if(i === idx){
+      img.classList.add('active');
+      const sx = 1 + (0.02 * ((i % 5) - 2));
+      img.style.transform = `scale(${sx})`;
+    } else {
+      img.classList.remove('active');
+      img.style.transform = 'scale(1)';
+    }
+  });
+  currentIndex = idx;
+}
+
+/* Auto-advance */
+function startSlideshow(){
+  if(slideshowTimer) clearInterval(slideshowTimer);
+  slideshowTimer = setInterval(() => {
+    if(isPaused) return;
+    const next = (currentIndex + 1) % portadaImgs.length;
+    showPortadaIndex(next);
+  }, intervalMs);
+}
+
+/* Pause/resume UX */
+const portadaSection = document.getElementById('p1');
+portadaSection.addEventListener('mouseenter', () => { isPaused = true; });
+portadaSection.addEventListener('mouseleave', () => { isPaused = false; });
+portadaSection.addEventListener('touchstart', () => { isPaused = !isPaused; });
+
+if(portadaImgs.length > 0){
+  showPortadaIndex(0);
+  portadaImgs.forEach((img, i) => {
+    setTimeout(() => { img.style.opacity = (i === 0) ? '1' : '0.75'; }, 200 + (i*20));
+  });
+  setTimeout(startSlideshow, 700);
+}
+
+/* Keyboard navigation (up/down) */
+window.addEventListener('keydown', (e) => {
+  if(['ArrowDown','PageDown'].includes(e.key)){
+    e.preventDefault();
+    const visibleIndex = sections.findIndex(s => s.getBoundingClientRect().top >= -10 && s.getBoundingClientRect().top < window.innerHeight/2);
+    const nextIndex = Math.min(sections.length-1, Math.max(0, visibleIndex + 1));
+    sections[nextIndex].scrollIntoView({behavior:'smooth'});
+  } else if(['ArrowUp','PageUp'].includes(e.key)){
+    e.preventDefault();
+    const visibleIndex = sections.findIndex(s => s.getBoundingClientRect().top >= -10 && s.getBoundingClientRect().top < window.innerHeight/2);
+    const prevIndex = Math.min(sections.length-1, Math.max(0, visibleIndex - 1));
+    sections[prevIndex].scrollIntoView({behavior:'smooth'});
+  }
+});
+
+/* Accessibility */
+dots.forEach(d => d.setAttribute('tabindex','0'));
+</script>
+
+</body>
+</html>
